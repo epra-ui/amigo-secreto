@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Amigo Secreto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Layout: cartaz Bauhaus de Natal. Formas primárias (triângulo = árvore, círculo = bola, quadrado = presente), cantos retos, contornos pretos grossos. */
+:root{
+  --paper:#ffffff; --surface:#ffffff; --ink:#3a3532; --muted:#7a726b; --line:#cfc6bd;
+  --red:#8e1b2e; --green:#4f8a6a; --gold:#e3b54f; --blue:#6f8fc9;
+  --red-soft:#f7e6e9; --green-soft:#e5f0e9; --gold-soft:#faf0d8;
+  --f-display:"League Spartan", "Futura", "Century Gothic", system-ui, sans-serif;
+  --f-body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"DM Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1a1816; --surface:#24211e; --ink:#eee7df; --muted:#ada49a; --line:#423c36;
+  --red:#c9475c; --green:#7fb894; --gold:#e8c473; --blue:#93abdb;
+  --red-soft:#3a1d23; --green-soft:#21322a; --gold-soft:#3a3122; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1a1816; --surface:#24211e; --ink:#eee7df; --muted:#ada49a; --line:#423c36;
+  --red:#c9475c; --green:#7fb894; --gold:#e8c473; --blue:#93abdb;
+  --red-soft:#3a1d23; --green-soft:#21322a; --gold-soft:#3a3122; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:24px 56px;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:20px;position:relative}
+
+/* snow: small geometric dots */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap > *{position:relative;z-index:1}
+
+/* poster header */
+.poster{display:grid;grid-template-columns:1fr 160px;gap:16px;align-items:end;border:1.5px solid var(--line);border-radius:24px;box-shadow:0 6px 24px rgba(60,40,30,.06);background:var(--surface);padding:20px}
+@media (max-width:520px){.poster{grid-template-columns:1fr 110px;padding:16px}}
+.poster svg{width:100%;height:auto;display:block}
+.kicker{font-family:var(--f-display);font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:.75rem;color:var(--red);margin:0 0 8px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(2.4rem,9vw,4.2rem);line-height:.88;margin:0;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
+h1 span{display:block;color:var(--green)}
+h1 em{font-style:normal;color:var(--red)}
+.sub{color:var(--muted);margin:12px 0 0;max-width:40ch}
+.headrow{display:flex;justify-content:flex-end}
+nav{display:flex;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;overflow:hidden}
+nav a{font-family:var(--f-body);font-weight:600;text-decoration:none;color:var(--ink);padding:10px 16px}
+nav a + a{border-left:1.5px solid var(--line)}
+nav a[aria-current="page"]{background:radial-gradient(120% 160% at 30% 20%, color-mix(in srgb, var(--red) 75%, #fff) 0%, var(--red) 45%, color-mix(in srgb, var(--red) 70%, #000) 100%);color:var(--surface)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:20px;box-shadow:0 6px 24px rgba(60,40,30,.06);padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h2{font-family:var(--f-display);font-weight:700;font-size:1.4rem;margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.step{font-family:var(--f-display);font-size:.95rem;color:#fff;background:var(--red);width:30px;height:30px;display:inline-grid;place-items:center;border-radius:50%}
+.card:nth-of-type(2) .step{background:var(--green)}
+.card:nth-of-type(3) .step{background:var(--gold);color:#151515;border-radius:0}
+.card:nth-of-type(4) .step{background:var(--blue);clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;padding-top:6px}
+.hint{color:var(--muted);font-size:.875rem;margin:0;text-transform:none;letter-spacing:0;font-family:var(--f-body);font-weight:400}
+
+.grid3{display:grid;grid-template-columns:2fr 1fr 1.3fr;gap:12px}
+@media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid3 .full{grid-column:1/-1}}
+label{display:flex;flex-direction:column;gap:5px;font-size:.8rem;font-weight:600;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;font-size:15px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row > input{flex:1 1 180px}
+button{font-family:var(--f-body);font-weight:600;letter-spacing:0;font-size:.9rem;border-radius:12px;padding:11px 16px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .1s, box-shadow .1s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px rgba(60,40,30,.12)}
+button.primary{background:radial-gradient(120% 140% at 30% 20%, color-mix(in srgb, var(--red) 75%, #fff) 0%, var(--red) 45%, color-mix(in srgb, var(--red) 70%, #000) 100%);border-color:var(--red);color:var(--surface)}
+button.big{font-size:1.15rem;padding:15px 24px}
+button.ghost{background:none;border-color:transparent;color:var(--muted);padding:6px 10px}
+button.ghost:hover{box-shadow:none;transform:none;color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.chips li{display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:999px;padding:3px 3px 3px 12px;font-weight:600}
+.chips li:nth-child(3n+1){background:var(--red-soft)} .chips li:nth-child(3n+2){background:var(--green-soft)} .chips li:nth-child(3n){background:var(--gold-soft)}
+.chips li button{border:0;background:none;color:var(--ink);padding:2px 8px;font-size:1rem;line-height:1}
+.chips li button:hover{box-shadow:none;transform:none;color:var(--red)}
+.count{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400}
+.sample{border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--gold-soft);border:1.5px dashed var(--line);padding:8px 12px;font-size:.875rem}
+
+.excl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.excl li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1.5px dotted var(--line);padding:4px 0}
+.check{flex-direction:row;align-items:center;font-weight:500;color:var(--ink);font-size:.875rem;gap:8px;text-transform:none;letter-spacing:0}
+.check input{width:auto}
+
+.err{color:var(--red);font-weight:700;margin:0}
+.results{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.results li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.results .who{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.results .who em{font-style:normal;color:var(--muted);font-weight:500}
+.results .to{color:var(--red)}
+.toast{border-radius:999px;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.toast.show{opacity:1}
+
+/* reveal */
+.reveal{align-items:center;text-align:center;padding-block:30px}
+.gift{position:relative;width:200px;max-width:100%;aspect-ratio:1;margin:8px auto;cursor:pointer;border:0;padding:0;background:none}
+.gift:hover{box-shadow:none!important;transform:none!important}
+.gift .box{position:absolute;inset:30% 8% 0;background:var(--green);border:1.5px solid var(--line);border-radius:10px}
+.gift .lid{position:absolute;left:0;right:0;top:16%;height:18%;background:radial-gradient(120% 160% at 30% 20%, color-mix(in srgb, var(--red) 75%, #fff) 0%, var(--red) 45%, color-mix(in srgb, var(--red) 70%, #000) 100%);border:1.5px solid var(--line);border-radius:10px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.gift .rib-v{position:absolute;left:44%;width:12%;top:30%;bottom:0;background:var(--gold);border-inline:1.5px solid var(--line)}
+.gift .rib-h{position:absolute;left:38%;width:24%;top:2%;aspect-ratio:1;border-radius:50%;background:var(--gold);border:1.5px solid var(--line);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.gift.open .lid{transform:translate(18%,-70%) rotate(18deg)}
+.gift.open .rib-h{transform:translate(160%,-40%)}
+.name{font-family:var(--f-display);font-weight:700;font-size:clamp(2.4rem,10vw,4rem);line-height:1;color:var(--red);margin:0;overflow-wrap:anywhere}
+.meta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.meta span{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums}
+.meta span:nth-child(1){background:var(--gold-soft)} .meta span:nth-child(2){background:var(--green-soft)}
+@media (prefers-reduced-motion:reduce){.gift .lid,.gift .rib-h,button{transition:none}}
+footer{color:var(--muted);font-size:.8rem;text-align:center}
+
+/* name picker: each name a different Bauhaus shape */
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.names button{border-radius:16px;position:relative;font-family:var(--f-display);font-weight:700;font-size:1.1rem;padding:22px 12px 18px;color:var(--ink);overflow:hidden;overflow-wrap:anywhere;text-transform:none;letter-spacing:.01em}
+.names button::before{content:"";position:absolute;width:34px;height:34px;right:-8px;top:-8px}
+.names button:nth-child(4n+1){background:var(--red-soft)} .names button:nth-child(4n+1)::before{background:var(--red);border-radius:50%}
+.names button:nth-child(4n+2){background:var(--green-soft)} .names button:nth-child(4n+2)::before{background:var(--green);clip-path:polygon(50% 0,100% 100%,0 100%);right:-4px;top:-4px}
+.names button:nth-child(4n+3){background:var(--gold-soft)} .names button:nth-child(4n+3)::before{background:var(--gold);transform:rotate(12deg)}
+.names button:nth-child(4n){background:var(--surface)} .names button:nth-child(4n)::before{background:var(--blue);border-radius:50% 50% 0 50%}
+.confirm{display:flex;flex-direction:column;gap:12px;align-items:center}
+.confirm p{margin:0;font-size:1.2rem}
+.warn{background:var(--red-soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.875rem;margin:0}
+.linkbox{display:flex;gap:8px;flex-wrap:wrap}
+.linkbox input{flex:1 1 220px;font-family:var(--f-mono);font-size:.85rem}
+.sub3{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin:10px 0 0}
+.status{font-weight:700;color:var(--green);margin:0}
+</style>
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="poster">
+    <div>
+      <p class="kicker">Natal 2026 · Sorteio</p>
+      <h1>Amigo <span>Secreto</span></h1>
+      <p class="sub" id="sub">Escolhe o teu nome e descobre a quem vais oferecer um presente.</p>
+    </div>
+    <svg viewBox="0 0 160 200" role="img" aria-label="Árvore de Natal feita de formas geométricas">
+      <polygon points="80,8 88,24 106,24 92,34 97,50 80,40 63,50 68,34 54,24 72,24" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="80,44 126,104 34,104" fill="var(--green)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="80,78 140,158 20,158" fill="var(--green)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="66" y="158" width="28" height="30" rx="4" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="70" cy="92" r="7" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="98" cy="128" r="8" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="58" cy="140" r="7" fill="var(--blue)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="76" y="116" width="12" height="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" transform="rotate(45 82 122)"/>
+    </svg>
+  </header>
+  <div class="headrow">
+    <nav aria-label="Secções" id="nav" hidden>
+      <a href="#descobrir" id="nav-rev">Descobrir</a>
+      <a href="#organizar" id="nav-org">Organizar</a>
+    </nav>
+  </div>
+
+  <!-- DESCOBRIR -->
+  <section id="view-rev">
+    <div class="card" id="rev-loading"><p class="hint">A carregar o sorteio…</p></div>
+
+    <div class="card" id="rev-empty" hidden>
+      <h2>Ainda não há sorteio</h2>
+      <p class="hint">Quando o organizador fizer o sorteio, o teu nome aparece aqui. Volta a abrir este link mais tarde.</p>
+    </div>
+
+    <div class="card" id="rev-pick" hidden>
+      <h2 id="pick-title">Quem és tu?</h2>
+      <div class="meta" id="pick-meta" style="justify-content:flex-start"></div>
+      <p class="warn" id="pick-warn" hidden></p>
+      <div class="names" id="names"></div>
+      <p class="hint">Escolhe só o teu nome. Se abrires o de outra pessoa, estragas-lhe a surpresa.</p>
+    </div>
+
+    <div class="card confirm" id="rev-confirm" hidden>
+      <p>És mesmo <strong id="confirm-name"></strong>?</p>
+      <div class="row" style="justify-content:center">
+        <button class="primary big" id="confirm-yes">Sim, sou eu</button>
+        <button id="confirm-no">Não, voltar</button>
+      </div>
+    </div>
+
+    <div class="card reveal" id="rev-out" hidden>
+      <p class="hint" id="rev-hello"></p>
+      <button class="gift" id="gift" aria-label="Abrir presente"><span class="box"></span><span class="rib-h"></span><span class="lid"></span><span class="rib-v"></span></button>
+      <p class="hint" id="rev-tap">Toca no presente para abrir.</p>
+      <p class="name" id="rev-name" hidden></p>
+      <div class="meta" id="rev-meta" hidden></div>
+      <button class="ghost" id="rev-back">Voltar à lista</button>
+    </div>
+  </section>
+
+  <!-- ORGANIZAR -->
+  <section id="view-org" class="wrap" style="gap:16px" hidden>
+        <div class="card">
+      <h2><span class="step">1</span>O grupo</h2>
+      <div class="grid3">
+        <label class="full">Nome do grupo<input id="g-name" placeholder="Natal da família"></label>
+        <label>Orçamento (€)<input id="g-budget" type="number" min="0" step="1" inputmode="numeric" placeholder="25"></label>
+        <label>Dia da troca<input id="g-date" type="date"></label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>Participantes <span class="count" id="p-count"></span></h2>
+      <div class="sample" id="sample-banner" hidden>
+        <span>Estes nomes são só um exemplo.</span>
+        <button class="ghost" id="clear-sample">Limpar exemplo</button>
+      </div>
+      <form class="row" id="p-form">
+        <input id="p-input" placeholder="Nome (ou vários separados por vírgula)" autocomplete="off" aria-label="Nome do participante">
+        <button class="primary" type="submit">Adicionar</button>
+      </form>
+      <ul class="chips" id="p-list"></ul>
+      <p class="err" id="p-err" hidden></p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span>Exclusões e pares fixos <span class="hint">(opcional)</span></h2>
+      <p class="hint">Para casais ou quem já trocou presentes no ano passado.</p>
+      <div class="row">
+        <select id="x-a" aria-label="Quem"></select>
+        <span class="hint">não pode tirar</span>
+        <select id="x-b" aria-label="A quem"></select>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <label class="check"><input type="checkbox" id="x-both" checked> Nos dois sentidos</label>
+        <button id="x-add">Adicionar exclusão</button>
+      </div>
+      <ul class="excl" id="x-list"></ul>
+      <h3 class="sub3">Pares fixos</h3>
+      <p class="hint">Escolhe quem fica sempre com quem. Só tu vês isto: no sorteio publicado não aparece.</p>
+      <div class="row">
+        <select id="f-a" aria-label="Quem oferece"></select>
+        <span class="hint">fica sempre com</span>
+        <select id="f-b" aria-label="A quem oferece"></select>
+        <button id="f-add">Fixar par</button>
+      </div>
+      <ul class="excl" id="f-list"></ul>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">4</span>Sorteio</h2>
+      <p class="status" id="draw-status" hidden></p>
+      <p class="warn" id="redo-warn" hidden>Já fizeste um sorteio. Se sorteares de novo, toda a gente fica com outra pessoa. O link antigo continua a mostrar o sorteio antigo, por isso envia só o novo.</p>
+      <div class="row">
+        <button class="primary big" id="draw">Sortear</button>
+        <button id="draw-cancel" hidden>Cancelar</button>
+      </div>
+      <p class="err" id="draw-err" hidden></p>
+      <div id="share" hidden style="display:flex;flex-direction:column;gap:10px">
+        <p class="hint">Envia este link ao grupo. Cada pessoa abre-o, escolhe o seu nome e vê quem lhe calhou. O sorteio vai dentro do link, por isso não precisas de guardar nada.</p>
+        <div class="linkbox"><input id="site-link" readonly aria-label="Link do site"><button id="copy-link">Copiar link</button></div>
+        <button class="ghost" id="copy-msg" style="align-self:flex-start">Copiar mensagem para o WhatsApp</button>
+        <label class="check"><input type="checkbox" id="show-results"> Mostrar quem tirou quem (estraga-te a surpresa se também participas)</label>
+        <ul class="results" id="results" hidden></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer id="foot">O sorteio vai dentro do link: nada é guardado num servidor. <a href="./#organizar" id="new-link" style="color:inherit">Organizar outro sorteio</a></footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const BASE = location.origin + location.pathname;
+let SITE_URL = BASE;
+const PARAM = new URLSearchParams(location.search).get("s");
+const PARTICIPANT = !!PARAM;
+function packDraw(d){ return b64u(new TextEncoder().encode(JSON.stringify(d))); }
+function unpackDraw(s){ try{ const d=JSON.parse(new TextDecoder().decode(unb64u(s))); return d && Array.isArray(d.people) && d.people.length ? d : null; }catch(e){ return null; } }
+const SAMPLE = ["Ana","Rui","Marta","Tiago","Inês","João"];
+let S = { name:"", budget:"", date:"", people:[], excl:[], fixed:[], sample:false };
+let DRAW = null;           // published draw: {g,b,d,people,enc:{giver:code},at}
+let confirmRedo = false;
+
+function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+function seed(){ S.people = SAMPLE.slice(); S.excl=[["Ana","Rui"],["Rui","Ana"]]; S.sample=true; S.name="Natal 2026"; S.budget="25"; S.date="2026-12-24"; }
+try { const s = JSON.parse(ls("as-state-v3")||"null"); if (s && Array.isArray(s.people)) S = Object.assign(S, s); else seed(); } catch(e){ seed(); }
+function save(){ ls("as-state-v3", JSON.stringify(S)); }
+
+/* ---------- obfuscation (so the draw isn't readable at a glance) ---------- */
+const KEY = new TextEncoder().encode("amigo-secreto-natal");
+function rnd(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+function b64u(bytes){ let s=""; bytes.forEach(b=>s+=String.fromCharCode(b)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64u(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); }
+function sum(bytes){ let h=7; bytes.forEach(b=>h=(h*31+b)&255); return h; }
+function encode(str){
+  const raw = new TextEncoder().encode(str), salt = rnd(256), out = new Uint8Array(raw.length+2);
+  out[0]=salt; raw.forEach((b,i)=>out[i+1]=b^KEY[(i+salt)%KEY.length]^salt); out[out.length-1]=sum(raw);
+  return b64u(out);
+}
+function decode(code){
+  try{ const d=unb64u(code), salt=d[0], raw=new Uint8Array(d.length-2);
+    for(let i=0;i<raw.length;i++) raw[i]=d[i+1]^KEY[(i+salt)%KEY.length]^salt;
+    return sum(raw)===d[d.length-1] ? new TextDecoder().decode(raw) : null; }catch(e){ return null; }
+}
+function fmtDate(iso){ if(!iso) return ""; return new Date(iso+"T12:00:00").toLocaleDateString("pt-PT",{day:"numeric",month:"long"}); }
+function metaChips(el, d){
+  el.innerHTML="";
+  if (d.b){ const s=document.createElement("span"); s.textContent=`Até ${d.b} €`; el.appendChild(s); }
+  if (d.d){ const s=document.createElement("span"); s.textContent=`Troca a ${fmtDate(d.d)}`; el.appendChild(s); }
+  return el.children.length;
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const org = !PARTICIPANT && location.hash === "#organizar";
+  $("view-org").hidden = !org; $("view-rev").hidden = org;
+  $("nav-org").toggleAttribute("aria-current", org); $("nav-rev").toggleAttribute("aria-current", !org);
+  (org ? $("nav-org") : $("nav-rev")).setAttribute("aria-current","page");
+}
+window.addEventListener("hashchange", route); route();
+
+/* ---------- reveal ---------- */
+function showRev(which){ ["rev-loading","rev-empty","rev-pick","rev-confirm","rev-out"].forEach(id=>$(id).hidden = id!==which); }
+function renderPick(){
+  if (!DRAW){ showRev("rev-empty"); return; }
+  $("pick-title").textContent = DRAW.g ? `${DRAW.g}: quem és tu?` : "Quem és tu?";
+  metaChips($("pick-meta"), DRAW);
+  const seen = ls("as-seen-"+DRAW.at);
+  $("pick-warn").hidden = !seen;
+  if (seen) $("pick-warn").textContent = `Neste aparelho já se abriu o nome de ${seen}.`;
+  const box=$("names"); box.innerHTML="";
+  DRAW.people.forEach(p=>{ const b=document.createElement("button"); b.textContent=p; b.onclick=()=>askConfirm(p); box.appendChild(b); });
+  showRev("rev-pick");
+}
+let pending=null;
+function askConfirm(p){ pending=p; $("confirm-name").textContent=p; showRev("rev-confirm"); }
+$("confirm-no").onclick = renderPick;
+$("rev-back").onclick = renderPick;
+$("confirm-yes").onclick = ()=>{
+  const to = decode(DRAW.enc[pending]||"");
+  if (!to){ toast("Não foi possível ler o sorteio. Pede ao organizador para sortear de novo."); return renderPick(); }
+  ls("as-seen-"+DRAW.at, pending);
+  $("gift").classList.remove("open"); $("rev-name").hidden=true; $("rev-meta").hidden=true; $("rev-tap").hidden=false;
+  $("rev-hello").textContent = `Olá ${pending}! O teu amigo secreto está aqui dentro.`;
+  $("rev-name").textContent = to;
+  metaChips($("rev-meta"), DRAW);
+  showRev("rev-out");
+};
+$("gift").addEventListener("click", ()=>{
+  $("gift").classList.add("open"); $("rev-tap").hidden=true;
+  setTimeout(()=>{ $("rev-name").hidden=false; $("rev-meta").hidden=!$("rev-meta").children.length; }, 350);
+});
+
+/* ---------- organizer form ---------- */
+["name","budget","date"].forEach(k=>{
+  const el = $("g-"+k); el.value = S[k]||"";
+  el.addEventListener("input", ()=>{ S[k]=el.value; save(); });
+});
+const norm = s => s.trim().toLocaleLowerCase("pt-PT");
+$("p-form").addEventListener("submit", e=>{
+  e.preventDefault();
+  const names = $("p-input").value.split(/[,;\n]/).map(s=>s.trim().replace(/\s+/g," ")).filter(Boolean);
+  const dup = [];
+  names.forEach(n=>{ if (S.people.some(p=>norm(p)===norm(n))) dup.push(n); else S.people.push(n); });
+  $("p-err").hidden = !dup.length; $("p-err").textContent = dup.length ? `Já está na lista: ${dup.join(", ")}. Usa um apelido para distinguir.` : "";
+  $("p-input").value = ""; save(); render();
+});
+$("clear-sample").addEventListener("click", ()=>{ S.people=[]; S.excl=[]; S.fixed=[]; S.sample=false; save(); render(); $("p-input").focus(); });
+function render(){
+  if (S.sample && !SAMPLE.every((n,i)=>S.people[i]===n)) S.sample=false;
+  $("sample-banner").hidden = !S.sample;
+  $("p-count").textContent = S.people.length ? `${S.people.length} pessoa${S.people.length>1?"s":""}` : "";
+  const ul = $("p-list"); ul.innerHTML = "";
+  S.people.forEach((p,i)=>{
+    const li = document.createElement("li"); li.textContent = p;
+    const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label","Remover "+p);
+    b.onclick = ()=>{ S.people.splice(i,1); S.excl = S.excl.filter(x=>x[0]!==p && x[1]!==p); S.fixed = (S.fixed||[]).filter(x=>x[0]!==p && x[1]!==p); save(); render(); };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  ["x-a","x-b","f-a","f-b"].forEach((id,k)=>{
+    const sel=$(id), prev=sel.value; sel.innerHTML="";
+    S.people.forEach(p=>{ const o=document.createElement("option"); o.value=o.textContent=p; sel.appendChild(o); });
+    if (S.people.includes(prev)) sel.value=prev; else if (k%2===1 && S.people[1]) sel.value=S.people[1];
+  });
+  const xl = $("x-list"); xl.innerHTML=""; const shown = new Set();
+  S.excl.forEach(([a,b])=>{
+    const mutual = S.excl.some(x=>x[0]===b&&x[1]===a);
+    const key = mutual ? [a,b].sort().join("|") : a+">"+b; if (shown.has(key)) return; shown.add(key);
+    const li=document.createElement("li");
+    const t=document.createElement("span"); t.textContent = mutual ? `${a} e ${b} não se tiram um ao outro` : `${a} não tira ${b}`;
+    const btn=document.createElement("button"); btn.className="ghost"; btn.textContent="Remover";
+    btn.onclick=()=>{ S.excl=S.excl.filter(x=>!((x[0]===a&&x[1]===b)||(mutual&&x[0]===b&&x[1]===a))); save(); render(); };
+    li.append(t,btn); xl.appendChild(li);
+  });
+  fl();
+}
+$("x-add").addEventListener("click", ()=>{
+  const a=$("x-a").value, b=$("x-b").value; if (!a||!b||a===b) return toast("Escolhe duas pessoas diferentes");
+  const add=(x,y)=>{ if(!S.excl.some(e=>e[0]===x&&e[1]===y)) S.excl.push([x,y]); };
+  add(a,b); if ($("x-both").checked) add(b,a); save(); render();
+});
+
+const fl = ()=>{ const ul=$("f-list"); ul.innerHTML=""; (S.fixed||[]).forEach(([a,b])=>{
+  const li=document.createElement("li"), t=document.createElement("span"); t.textContent=`${a} fica sempre com ${b}`;
+  const btn=document.createElement("button"); btn.className="ghost"; btn.textContent="Remover";
+  btn.onclick=()=>{ S.fixed=S.fixed.filter(x=>!(x[0]===a&&x[1]===b)); save(); render(); };
+  li.append(t,btn); ul.appendChild(li); }); };
+$("f-add").addEventListener("click", ()=>{
+  const a=$("f-a").value, b=$("f-b").value; S.fixed=S.fixed||[];
+  if (!a||!b||a===b) return toast("Escolhe duas pessoas diferentes");
+  if (S.fixed.some(x=>x[0]===a)) return toast(`${a} já tem um par fixo`);
+  if (S.fixed.some(x=>x[1]===b)) return toast(`Alguém já está fixado com ${b}`);
+  if (S.excl.some(x=>x[0]===a&&x[1]===b)) return toast(`${a} não pode tirar ${b} por causa de uma exclusão`);
+  S.fixed.push([a,b]); save(); render();
+});
+
+/* ---------- draw ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function solve(people, excl, fixed){
+  const bad = new Set(excl.map(x=>x[0]+"\u0000"+x[1]));
+  const fx = {}; (fixed||[]).forEach(([a,b])=>{ if (people.includes(a)&&people.includes(b)) fx[a]=b; });
+  const opts = {}; people.forEach(g=>opts[g]= fx[g] ? [fx[g]] : people.filter(r=>r!==g && !bad.has(g+"\u0000"+r) && !Object.values(fx).includes(r)));
+  const order = shuffle(people.slice()).sort((x,y)=>opts[x].length-opts[y].length);
+  const used = new Set(), res = {};
+  const bt = i => { if (i===order.length) return true; const g=order[i];
+    for (const r of shuffle(opts[g].slice())) { if (used.has(r)) continue; used.add(r); res[g]=r; if (bt(i+1)) return true; used.delete(r); delete res[g]; }
+    return false; };
+  return bt(0) ? res : null;
+}
+function renderOrg(){
+  const has = !!DRAW;
+  $("draw-status").hidden = !has;
+  if (has) $("draw-status").textContent = `Sorteio feito com ${DRAW.people.length} pessoas. Este é o link do grupo:`;
+  $("share").hidden = !has;
+  $("draw").textContent = confirmRedo ? "Sim, sortear de novo" : has ? "Sortear de novo" : "Sortear";
+  $("redo-warn").hidden = !confirmRedo; $("draw-cancel").hidden = !confirmRedo;
+  $("site-link").value = has ? SITE_URL : "";
+  renderResults();
+}
+function renderResults(){
+  const ul=$("results"); ul.hidden = !$("show-results").checked || !DRAW; ul.innerHTML="";
+  if (ul.hidden) return;
+  DRAW.people.forEach(g=>{
+    const li=document.createElement("li"), who=document.createElement("div"); who.className="who";
+    who.append(g+" "); const em=document.createElement("em"); em.append("→ "); const s=document.createElement("span"); s.className="to"; s.textContent=decode(DRAW.enc[g])||"?"; em.append(s); who.append(em);
+    li.append(who); ul.appendChild(li);
+  });
+}
+$("show-results").addEventListener("change", renderResults);
+$("draw-cancel").onclick = ()=>{ confirmRedo=false; renderOrg(); };
+$("draw").addEventListener("click", async ()=>{
+  const err=$("draw-err"); err.hidden=true;
+  if (DRAW && !confirmRedo){ confirmRedo=true; renderOrg(); return; }
+  if (S.people.length<3){ err.textContent="São precisas pelo menos 3 pessoas."; err.hidden=false; return; }
+  const r = solve(S.people, S.excl, S.fixed);
+  if (!r){ err.textContent="Com estas exclusões não há sorteio possível. Remove uma exclusão ou um par fixo e tenta de novo."; err.hidden=false; return; }
+  const next = { g:S.name.trim(), b:S.budget, d:S.date, people:S.people.slice(), enc:{}, at:Date.now() };
+  S.people.forEach(g=>next.enc[g]=encode(r[g]));
+  DRAW = next; SITE_URL = BASE + "?s=" + packDraw(next); ls("as-last-draw", JSON.stringify(next));
+  confirmRedo=false; $("show-results").checked=false; renderOrg(); renderPick();
+  toast("Sorteio feito. Copia o link do grupo");
+});
+
+function copy(text, ok){
+  Promise.resolve().then(()=>navigator.clipboard.writeText(text)).then(()=>toast(ok)).catch(()=>{
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+    let done=false; try{ done=document.execCommand("copy"); }catch(e){} ta.remove();
+    toast(done?ok:"Não deu para copiar. Seleciona o texto à mão.");
+  });
+}
+$("copy-link").onclick = ()=>copy(SITE_URL, "Link copiado");
+$("copy-msg").onclick = ()=>{
+  const bits=[]; if (DRAW&&DRAW.b) bits.push(`orçamento até ${DRAW.b} €`); if (DRAW&&DRAW.d) bits.push(`troca a ${fmtDate(DRAW.d)}`);
+  copy(`🎁 O sorteio do amigo secreto${DRAW&&DRAW.g?` (${DRAW.g})`:""} já está feito${bits.length?`: ${bits.join(", ")}`:""}!
+Abre ${SITE_URL}, escolhe o teu nome e descobre a quem vais oferecer. Não espreites os outros!`, "Mensagem copiada");
+};
+let tt; function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),2200); }
+
+/* ---------- boot ---------- */
+if (PARTICIPANT){
+  DRAW = unpackDraw(PARAM);
+  if (location.hash==="#organizar") location.hash="";
+} else {
+  try{ DRAW = JSON.parse(ls("as-last-draw")||"null"); }catch(e){ DRAW=null; }
+  if (DRAW) SITE_URL = BASE + "?s=" + packDraw(DRAW);
+  $("new-link").hidden = true;
+  $("nav").hidden = false;
+  $("sub").textContent = "Faz o sorteio em Organizar. Depois envia o link ao grupo: cada pessoa escolhe o seu nome e vê quem lhe calhou.";
+  if (!location.hash) location.hash = "#organizar";
+}
+render(); renderOrg(); renderPick();
+})();
+
+/* ---------- geometric snow ---------- */
+(function(){
+  const c=document.getElementById("snow"), x=c.getContext("2d");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let W,H,flakes=[]; const cols=["--red","--green","--gold","--blue"];
+  function size(){ const d=devicePixelRatio||1; W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0); }
+  size(); addEventListener("resize", size);
+  for(let i=0;i<34;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:2+Math.random()*4,v:.25+Math.random()*.6,k:i%4,s:i%3});
+  function tick(){
+    const cs=getComputedStyle(document.documentElement);
+    x.clearRect(0,0,W,H); x.globalAlpha=.22;
+    flakes.forEach(f=>{ f.y+=f.v; f.x+=Math.sin(f.y/40)*.3; if(f.y>H+10){f.y=-10;f.x=Math.random()*W;}
+      x.fillStyle=cs.getPropertyValue(cols[f.k]).trim();
+      x.beginPath();
+      if(f.s===0) x.arc(f.x,f.y,f.r,0,7); else if(f.s===1) x.rect(f.x-f.r,f.y-f.r,f.r*2,f.r*2); else { x.moveTo(f.x,f.y-f.r); x.lineTo(f.x+f.r,f.y+f.r); x.lineTo(f.x-f.r,f.y+f.r); }
+      x.fill(); });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+
+</body>
+</html>
