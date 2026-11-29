@@ -281,9 +281,10 @@ let DRAW = null;           // published draw: {g,b,d,people,enc:{giver:code},at}
 let confirmRedo = false;
 
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
-function seed(){ S.people = SAMPLE.slice(); S.excl=[["Ana","Rui"],["Rui","Ana"]]; S.sample=true; S.name="Natal 2026"; S.budget="25"; S.date="2026-12-24"; }
-try { const s = JSON.parse(ls("as-state-v3")||"null"); if (s && Array.isArray(s.people)) S = Object.assign(S, s); else seed(); } catch(e){ seed(); }
-function save(){ ls("as-state-v3", JSON.stringify(S)); }
+const GROUP = ["Duarte Pereira","Constança Reis","Filipe Frade","Vasco Mendes","André Mendes","Delmont Maria","Daniel Rodrigues","Pedro Leandro","Miguel Pacheco","Pedro Espírito Santo","Mariana Caramês","Francisco Lima","Sérgio Mendes","Ângelo Zhang","Tiago Ferraria","Gustavo Coelho","Francisco Lopes","Miguel Costa","Gonçalo Moreira"];
+function seed(){ S.people = GROUP.slice(); S.excl=[]; S.sample=false; S.name="Natal 2026"; S.budget="25"; S.date="2026-12-24"; }
+try { const s = JSON.parse(ls("as-state-v4")||"null"); if (s && Array.isArray(s.people)) S = Object.assign(S, s); else seed(); } catch(e){ seed(); }
+function save(){ ls("as-state-v4", JSON.stringify(S)); }
 
 /* ---------- obfuscation (so the draw isn't readable at a glance) ---------- */
 const KEY = new TextEncoder().encode("amigo-secreto-natal");
