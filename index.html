@@ -327,16 +327,17 @@ function renderPick(){
   metaChips($("pick-meta"), DRAW);
   const seen = ls("as-seen-"+DRAW.at);
   $("pick-warn").hidden = !seen;
-  if (seen) $("pick-warn").textContent = `Neste aparelho já se abriu o nome de ${seen}.`;
+  if (seen) $("pick-warn").textContent = `Neste aparelho já se abriu a caixa de ${seen}. Só podes voltar a ver essa.`;
   const box=$("names"); box.innerHTML="";
-  DRAW.people.forEach(p=>{ const b=document.createElement("button"); b.textContent=p; b.onclick=()=>askConfirm(p); box.appendChild(b); });
+  DRAW.people.forEach(p=>{ const b=document.createElement("button"); b.textContent=p; if (seen && seen!==p){ b.disabled=true; b.title="Este aparelho já abriu outra caixa"; } b.onclick=()=>askConfirm(p); box.appendChild(b); });
   showRev("rev-pick");
 }
 let pending=null;
-function askConfirm(p){ pending=p; $("confirm-name").textContent=p; showRev("rev-confirm"); }
+function askConfirm(p){ const seen=ls("as-seen-"+DRAW.at); if (seen && seen!==p){ toast(`Este aparelho só pode abrir a caixa de ${seen}`); return; } if (seen===p){ pending=p; return $("confirm-yes").onclick(); } pending=p; $("confirm-name").textContent=p; showRev("rev-confirm"); }
 $("confirm-no").onclick = renderPick;
 $("rev-back").onclick = renderPick;
 $("confirm-yes").onclick = ()=>{
+  const prev = ls("as-seen-"+DRAW.at); if (prev && prev!==pending){ toast(`Este aparelho só pode abrir a caixa de ${prev}`); return renderPick(); }
   const to = decode(DRAW.enc[pending]||"");
   if (!to){ toast("Não foi possível ler o sorteio. Pede ao organizador para sortear de novo."); return renderPick(); }
   ls("as-seen-"+DRAW.at, pending);
