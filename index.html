@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
 <title>Amigo Secreto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
@@ -23,12 +24,6 @@
   --ease:cubic-bezier(.22,1,.36,1);
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#2a201b; --ink:#f6ece0; --muted:#c7b6a6; --rule:#43352d; --field:#211915; --field-line:#5a4639;
-  --red:#e0545a; --red-dark:#ef7a80; --red-tint:#41241f; --green:#6cc196; --green-tint:#1f3a2d; --on-red:#1a1210; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#2a201b; --ink:#f6ece0; --muted:#c7b6a6; --rule:#43352d; --field:#211915; --field-line:#5a4639;
-  --red:#e0545a; --red-dark:#ef7a80; --red-tint:#41241f; --green:#6cc196; --green-tint:#1f3a2d; --on-red:#1a1210; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -275,7 +270,7 @@ footer{color:color-mix(in srgb, var(--cream) 70%, transparent);font-size:.85rem;
         <p class="name" id="rev-name"></p>
         <canvas id="foil" role="img" aria-label="Cartão por raspar"></canvas>
       </div>
-      <p class="hint" id="rev-tap">Raspa o cartão com o dedo. <button class="ghost" id="reveal-all" type="button">Mostrar sem raspar</button></p>
+      <p class="hint" id="rev-tap">Raspa o cartão com o dedo.</p>
       <p class="after" id="rev-meta" hidden></p>
       <button class="ghost" id="rev-back">Voltar à lista</button>
     </div>
@@ -475,7 +470,6 @@ function finishScratch(){
 foil.addEventListener("pointerdown", e=>{ if(scratched) return; foil.setPointerCapture(e.pointerId); last=null; scratchTo(pt(e)); });
 foil.addEventListener("pointermove", e=>{ if(scratched || !foil.hasPointerCapture(e.pointerId)) return; scratchTo(pt(e)); });
 foil.addEventListener("pointerup", e=>{ last=null; if(!scratched) checkDone(); });
-$("reveal-all").onclick = finishScratch;
 addEventListener("resize", ()=>{ if(!$("rev-out").hidden && !scratched && Math.abs(foil.getBoundingClientRect().width*(devicePixelRatio||1)-foil.width)>2) paintFoil(); });
 
 /* ---------- organizer form ---------- */
