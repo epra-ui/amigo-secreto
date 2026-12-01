@@ -134,21 +134,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 /* reveal */
 .reveal{gap:16px;align-items:center;text-align:center;padding-block:28px}
-.gift{position:relative;width:170px;aspect-ratio:1;cursor:pointer;border:0;padding:0;background:none;min-height:0;box-shadow:none}
-.gift:hover:not(:disabled){background:none}
-.gift:hover .lid{transform:translateY(-4px)}
-.gift .box{position:absolute;inset:32% 6% 0;background:var(--green);border-radius:10px}
-.gift .lid{position:absolute;left:0;right:0;top:18%;height:16%;background:var(--red);border-radius:8px;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .7s var(--ease)}
-.gift .rib-v{position:absolute;left:44%;width:12%;top:32%;bottom:0;background:var(--gold)}
-.gift .rib-h{position:absolute;left:39%;width:22%;top:0;aspect-ratio:1;border-radius:50%;background:var(--gold);transition:transform .7s var(--ease)}
-.gift.open .lid{transform:translate(24%,-90%) rotate(16deg)}
-.gift.open .rib-h{transform:translate(180%,-40%) rotate(40deg)}
+.scratch{position:relative;width:100%;max-width:380px;min-height:170px;border-radius:14px;background:var(--field);border:2px dashed var(--field-line);display:grid;place-items:center;padding:18px 16px;overflow:hidden}
+.scratch .name{font-size:clamp(2rem,9.5vw,3.1rem);text-wrap:balance}
+#foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:12px;transition:opacity .6s var(--ease)}
+#foil.gone{opacity:0;pointer-events:none}
+.scratch.done{border-style:solid;border-color:var(--gold)}
 .lead{font-size:1.05rem;margin:0}
 .name{font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,12vw,4.4rem);line-height:.95;letter-spacing:-.02em;color:var(--red);margin:0;overflow-wrap:anywhere}
 .after{margin:0;padding:10px 16px;background:var(--green-tint);border-radius:var(--r-sm);max-width:40ch}
 .name.in{animation:land .6s var(--ease)}
 @keyframes land{from{opacity:0;transform:translateY(12px) scale(.96)}}
-@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}.gift .lid,.gift .rib-h{transition:none}.name.in{animation:none}button,.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}#foil{transition:none}.name.in{animation:none}button,.toast{transition:none}}
 footer{color:color-mix(in srgb, var(--cream) 70%, transparent);font-size:.85rem;text-align:center;padding-top:6px}
 </style>
 </head>
@@ -275,9 +271,11 @@ footer{color:color-mix(in srgb, var(--cream) 70%, transparent);font-size:.85rem;
 
     <div class="card reveal" id="rev-out" hidden>
       <p class="lead" id="rev-hello"></p>
-      <button class="gift" id="gift" aria-label="Abrir presente"><span class="box"></span><span class="rib-h"></span><span class="lid"></span><span class="rib-v"></span></button>
-      <p class="hint" id="rev-tap">Toca no presente para abrir.</p>
-      <p class="name" id="rev-name" aria-live="polite" hidden></p>
+      <div class="scratch" id="scratch">
+        <p class="name" id="rev-name"></p>
+        <canvas id="foil" role="img" aria-label="Cartão por raspar"></canvas>
+      </div>
+      <p class="hint" id="rev-tap">Raspa o cartão com o dedo. <button class="ghost" id="reveal-all" type="button">Mostrar sem raspar</button></p>
       <p class="after" id="rev-meta" hidden></p>
       <button class="ghost" id="rev-back">Voltar à lista</button>
     </div>
@@ -430,17 +428,55 @@ $("confirm-yes").onclick = ()=>{
   const to = decode(DRAW.enc[pending]||"");
   if (!to){ toast("Não foi possível ler o sorteio. Pede ao organizador para sortear de novo."); return renderPick(); }
   ls("as-seen-"+DRAW.at, pending);
-  $("gift").classList.remove("open"); $("rev-name").hidden=true; $("rev-name").classList.remove("in"); $("rev-meta").hidden=true; $("rev-tap").hidden=false;
+  $("rev-meta").hidden=true; $("rev-tap").hidden=false;
   $("rev-hello").textContent = `${pending}, vais oferecer um presente a…`;
   $("rev-name").textContent = to;
   const mt = metaText(DRAW);
   $("rev-meta").textContent = (mt ? mt + " " : "") + "Não contes a ninguém.";
   showRev("rev-out");
+  requestAnimationFrame(paintFoil);
 };
-$("gift").addEventListener("click", ()=>{
-  $("gift").classList.add("open"); $("rev-tap").hidden=true;
-  setTimeout(()=>{ $("rev-name").hidden=false; $("rev-name").classList.add("in"); $("rev-meta").hidden=false; }, 350);
-});
+
+/* ---------- scratch card ---------- */
+const foil=$("foil"), fx=foil.getContext("2d");
+let scratched=false, last=null, moves=0;
+function paintFoil(){
+  scratched=false; last=null; moves=0;
+  foil.classList.remove("gone"); $("scratch").classList.remove("done");
+  const r=foil.getBoundingClientRect(), d=devicePixelRatio||1;
+  foil.width=Math.round(r.width*d); foil.height=Math.round(r.height*d);
+  fx.setTransform(d,0,0,d,0,0); fx.globalCompositeOperation="source-over";
+  const w=r.width, h=r.height, g=fx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,"#f6d77a"); g.addColorStop(.45,"#e2ad3b"); g.addColorStop(.55,"#f3cf6b"); g.addColorStop(1,"#c99327");
+  fx.fillStyle=g; fx.fillRect(0,0,w,h);
+  fx.fillStyle="rgba(255,255,255,.35)";
+  for(let y=10;y<h;y+=22) for(let x=(y/22%2)*11+6;x<w;x+=22){ fx.beginPath(); fx.arc(x,y,1.6,0,7); fx.fill(); }
+  fx.fillStyle="#6b4a12"; fx.textAlign="center"; fx.textBaseline="middle";
+  fx.font='700 22px "League Spartan", sans-serif'; fx.fillText("RASPA AQUI", w/2, h/2-8);
+  fx.font='500 14px "DM Sans", sans-serif'; fx.fillText("o teu amigo secreto está por baixo", w/2, h/2+18);
+}
+function pt(e){ const r=foil.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+function scratchTo(p){
+  fx.globalCompositeOperation="destination-out"; fx.lineWidth=38; fx.lineCap="round"; fx.lineJoin="round";
+  fx.beginPath(); const a=last||{x:p.x-.1,y:p.y}; fx.moveTo(a.x,a.y); fx.lineTo(p.x,p.y); fx.stroke(); last=p;
+  if (++moves%8===0) checkDone();
+}
+function checkDone(){
+  const {width:w,height:h}=foil, data=fx.getImageData(0,0,w,h).data; let clear=0,n=0;
+  for(let i=3;i<data.length;i+=4*16){ n++; if(data[i]<40) clear++; }
+  if (clear/n>.5) finishScratch();
+}
+function finishScratch(){
+  if (scratched) return; scratched=true; last=null;
+  foil.classList.add("gone"); $("scratch").classList.add("done"); $("rev-tap").hidden=true;
+  $("rev-name").classList.remove("in"); void $("rev-name").offsetWidth; $("rev-name").classList.add("in");
+  $("rev-meta").hidden=false; if (navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
+}
+foil.addEventListener("pointerdown", e=>{ if(scratched) return; foil.setPointerCapture(e.pointerId); last=null; scratchTo(pt(e)); });
+foil.addEventListener("pointermove", e=>{ if(scratched || !foil.hasPointerCapture(e.pointerId)) return; scratchTo(pt(e)); });
+foil.addEventListener("pointerup", e=>{ last=null; if(!scratched) checkDone(); });
+$("reveal-all").onclick = finishScratch;
+addEventListener("resize", ()=>{ if(!$("rev-out").hidden && !scratched && Math.abs(foil.getBoundingClientRect().width*(devicePixelRatio||1)-foil.width)>2) paintFoil(); });
 
 /* ---------- organizer form ---------- */
 ["name","budget","date"].forEach(k=>{
