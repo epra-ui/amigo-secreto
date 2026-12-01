@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Amigo Secreto</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 /* Noite de Natal: parede verde, lareira acesa, árvore e presentes ao fundo. Painéis de papel quente por cima, vermelho e verde, cantos suaves. */
 :root{
@@ -17,8 +17,8 @@
   --green:#1f6b49; --green-tint:#dfe3c8;
   --gold:#f2c14e; --cream:#fbf3e4;
   --on-red:#ffffff;
-  --f-display:"League Spartan", "Futura", "Century Gothic", sans-serif;
-  --f-body:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:16px; --r-sm:10px;
   --lift:0 12px 32px -8px rgba(10,24,17,.45), 0 2px 6px rgba(10,24,17,.18);
   --ease:cubic-bezier(.22,1,.36,1);
@@ -140,7 +140,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .name.in{animation:land .6s var(--ease)}
 @keyframes land{from{opacity:0;transform:translateY(12px) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.scene *{animation:none!important}#foil{transition:none}.name.in{animation:none}button,.toast{transition:none}}
-footer{color:color-mix(in srgb, var(--cream) 70%, transparent);font-size:.85rem;text-align:center;padding-top:6px}
+footer{color:color-mix(in srgb, var(--cream) 80%, transparent);text-shadow:0 1px 3px rgba(0,0,0,.7);font-size:.85rem;text-align:center;padding-top:6px}
 </style>
 </head>
 <body>
@@ -447,8 +447,8 @@ function paintFoil(){
   fx.fillStyle="rgba(255,255,255,.35)";
   for(let y=10;y<h;y+=22) for(let x=(y/22%2)*11+6;x<w;x+=22){ fx.beginPath(); fx.arc(x,y,1.6,0,7); fx.fill(); }
   fx.fillStyle="#6b4a12"; fx.textAlign="center"; fx.textBaseline="middle";
-  fx.font='700 22px "League Spartan", sans-serif'; fx.fillText("RASPA AQUI", w/2, h/2-8);
-  fx.font='500 14px "DM Sans", sans-serif'; fx.fillText("o teu amigo secreto está por baixo", w/2, h/2+18);
+  fx.font='800 22px Inter, sans-serif'; fx.fillText("RASPA AQUI", w/2, h/2-8);
+  fx.font='500 14px Inter, sans-serif'; fx.fillText("o teu amigo secreto está por baixo", w/2, h/2+18);
 }
 function pt(e){ const r=foil.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
 function scratchTo(p){
